@@ -27,7 +27,12 @@ and Android performance hints are enabled; combat frame-time spikes remain (see 
 
 ## STS2 game version
 
-The current reference game is **v0.113.0**, commit `16ac0fe3`, branch `v0.113.0` (built 12 November 2026), verified on
+The current reference game is **v0.114.0**, commit `a7b9a9c0`, branch `v0.114.0` (built 25 November 2026), verified on
+**27 November 2026** from `D:\Steam\steamapps\common\Slay the Spire 2\release_info.json`. The phone runs it since that day
+(APK 0.1.9, overlay `76366bc5`, textures `915b5574`): all five Sts2Patcher patches applied unchanged and the game boots
+(packs mount); not yet play-tested.
+
+Previous reference game: **v0.113.0**, commit `16ac0fe3`, branch `v0.113.0` (built 12 November 2026), verified on
 **13 November 2026** from `C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2\release_info.json` on the
 second PC. The phone runs it since that day (APK 0.1.9, overlay `c4cc6421`, textures `61407174`): all five Sts2Patcher
 patches applied unchanged, the menu loads with the saved run intact, the corner label shows `v0.113.0` / `2026.11.12` /

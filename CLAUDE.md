@@ -76,7 +76,15 @@ Plan: `C:\Users\Admin\.claude\plans\i-want-to-make-atomic-glacier.md` (riskiest 
 
 ## Game version verification
 
-Current reference game: **v0.113.0**, commit `16ac0fe3`, branch `v0.113.0` (built 12 November 2026).
+Current reference game: **v0.114.0**, commit `a7b9a9c0`, branch `v0.114.0` (built 25 November 2026).
+Source: `D:\Steam\steamapps\common\Slay the Spire 2\release_info.json`; verified **27 November 2026**.
+Phone deployment, 27 November 2026: v0.114.0 packs built on this PC (all five patches applied unchanged): overlay
+`76366bc5`, textures_astc `915b5574`, game pck 2,156,859,618 bytes, all hash/size-checked; APK 0.1.9 unchanged. Launched
+with `am start`: mounts the packs and loads fonts, app alive 40 s later. **Not yet play-tested** (no gameplay checks, no
+input sent). Previous packs (v0.113.0 overlay `c4cc6421`, textures `61407174`) backed up in
+`%LOCALAPPDATA%\sts2port\backup-20261127`; the v0.113.0 game pck is not backed up.
+
+Previous reference game: **v0.113.0**, commit `16ac0fe3`, branch `v0.113.0` (built 12 November 2026).
 Source: `C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2\release_info.json` (second PC, user `howie`);
 verified **13 November 2026**.
 Last phone-tested game build: **v0.113.0**, commit `16ac0fe3`, on **13 November 2026** (APK 0.1.9; all five patches
