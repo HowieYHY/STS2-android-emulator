@@ -19,19 +19,15 @@
 #>
 param(
     [string]$OutDir = (Join-Path $env:LOCALAPPDATA ("sts2port\crash-" + (Get-Date -Format "yyyyMMdd-HHmmss"))),
-    [string]$Adb = $(if ($env:ANDROID_HOME) { Join-Path $env:ANDROID_HOME "platform-tools\adb.exe" } else { "adb" })
+    [string]$Adb = $(if ($env:ANDROID_HOME) { Join-Path $env:ANDROID_HOME "platform-tools\adb.exe" } else { "adb" }),
+    [string]$Serial = $env:ANDROID_SERIAL
 )
 $ErrorActionPreference = "Stop"
 $Package = "com.howieyhy.sts2port"
 
-# adb writes progress to stderr; Windows PowerShell 5.1 turns that into an error under "Stop".
-function Invoke-Adb {
-    $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-    try { & $Adb @args 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $prev }
-}
+. (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "adb-common.ps1")
 
-$devices = Invoke-Adb devices | Select-String "`tdevice$"
-if (-not $devices) { throw "No phone found by adb. Plug it in, enable USB debugging and accept the prompt on the phone." }
+$Serial = Resolve-AdbSerial $Serial
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
 # -Value (not the pipeline) so an empty result still writes its file.

@@ -23,20 +23,16 @@ param(
     [switch]$Off,
     [switch]$Restart,
     [string[]]$Run = @(),
-    [string]$Adb = $(if ($env:ANDROID_HOME) { Join-Path $env:ANDROID_HOME "platform-tools\adb.exe" } else { "adb" })
+    [string]$Adb = $(if ($env:ANDROID_HOME) { Join-Path $env:ANDROID_HOME "platform-tools\adb.exe" } else { "adb" }),
+    [string]$Serial = $env:ANDROID_SERIAL
 )
 $ErrorActionPreference = "Stop"
 $Package = "com.howieyhy.sts2port"
 $Flag = "/storage/emulated/0/Android/data/$Package/files/dev_console"
 $Refused = @("cloud", "sentry", "die", "leaderboard", "achievement")
 
-# adb writes progress to stderr; Windows PowerShell 5.1 turns that into an error under "Stop",
-# so run it with "Continue" and judge success by the exit code only.
-function Invoke-Adb {
-    $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-    try { & $Adb @args 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $prev }
-    if ($LASTEXITCODE -ne 0) { throw "adb $($args -join ' ') failed (exit $LASTEXITCODE)" }
-}
+. (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "adb-common.ps1")
+$Serial = Resolve-AdbSerial $Serial
 
 # Every key and text goes through here: it's sent only while the game is the focused window. A soak script once kept
 # typing while the game was closed for an install, and the keys reached the home screen and another app.

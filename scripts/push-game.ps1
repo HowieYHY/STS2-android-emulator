@@ -35,12 +35,7 @@ if (-not $Apk) { $Apk = Join-Path $here "..\build\sts2port.apk" }
 $Package = "com.howieyhy.sts2port"
 $Remote = "/storage/emulated/0/Android/data/$Package/files"
 
-# adb writes progress to stderr; Windows PowerShell 5.1 turns that into an error under "Stop",
-# so run it with "Continue" and judge success by the exit code only.
-function Invoke-Adb {
-    $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-    try { & $Adb @args 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $prev }
-}
+. (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "adb-common.ps1")
 
 $pck = Join-Path $GameDir "SlayTheSpire2.pck"
 if (-not (Test-Path $pck)) { throw "SlayTheSpire2.pck not found in '$GameDir'. Pass the folder that contains it." }
@@ -80,11 +75,12 @@ if ($withTextures) {
 $devices = Invoke-Adb devices | Select-String "`tdevice$"
 if (-not $devices) { throw "No phone found by adb. Plug it in, enable USB debugging and accept the prompt on the phone." }
 if (@($devices).Count -gt 1) { throw "More than one device connected; unplug the others (or close the emulator)." }
+$Serial = ($devices.ToString() -split "\s+")[0]
 
 if ($InstallApk) {
     Write-Host "Installing $Apk..."
-    Invoke-Adb install -r $Apk | Select-Object -Last 1
-    if ($LASTEXITCODE -ne 0) { throw "APK install failed. If it says the signatures don't match, uninstall the old app first." }
+    Invoke-AdbAllowFail install -r $Apk | Select-Object -Last 1
+    if ($LASTEXITCODE -ne 0) { throw "APK install failed. If the signatures don't match, use an APK signed with the original key. Uninstalling deletes the saves in app-private storage; back up the saves first or ask for help." }
 }
 
 Invoke-Adb shell mkdir -p $Remote | Out-Null
@@ -93,7 +89,7 @@ Invoke-Adb push (Join-Path $OutDir "overlay.pck") "$Remote/overlay.pck"
 if ($LASTEXITCODE -ne 0) { throw "adb push of overlay.pck failed" }
 
 $localSize = (Get-Item $pck).Length
-$remoteSize = (Invoke-Adb shell "stat -c %s '$Remote/SlayTheSpire2.pck' 2>/dev/null") -as [long]
+$remoteSize = (Invoke-AdbAllowFail shell "stat -c %s '$Remote/SlayTheSpire2.pck' 2>/dev/null") -as [long]
 if ($ForceBigPck -or $remoteSize -ne $localSize) {
     Write-Host "Pushing SlayTheSpire2.pck ($([math]::Round($localSize / 1GB, 2)) GB, this takes a few minutes)..."
     Invoke-Adb push $pck "$Remote/SlayTheSpire2.pck"
@@ -108,7 +104,7 @@ if (-not $withTextures) {
     exit 0
 }
 $localHash = (Get-FileHash $textures -Algorithm SHA1).Hash.ToLowerInvariant()
-$remoteHash = "$(Invoke-Adb shell "sha1sum '$Remote/textures_astc.pck' 2>/dev/null")".Split(" ")[0]
+$remoteHash = "$(Invoke-AdbAllowFail shell "sha1sum '$Remote/textures_astc.pck' 2>/dev/null")".Split(" ")[0]
 if ($remoteHash -ne $localHash) {
     Write-Host "Pushing textures_astc.pck ($([math]::Round((Get-Item $textures).Length / 1MB)) MB)..."
     Invoke-Adb push $textures "$Remote/textures_astc.pck"
