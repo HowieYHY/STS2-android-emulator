@@ -288,4 +288,7 @@ scratchpad (re-create with
   adds its own there rather than new UI, and fills the game's NONE/??? from the overlay's copy of release_info.json.
 - Game screens that "hide" by sliding off screen stay `visible` (NProceedButton). Checking `is_visible_in_tree()`
   alone lifted the tick above an invisible arrow (issue #3). Check the game's own enabled state and the on-screen rect.
+- **PowerShell prefix-binds parameters (5 Dec 2026).** In the adb helper, `-a` was swallowed by a `-AllowFailure` switch (PowerShell accepts any unambiguous prefix), so adb never saw its own flag. The helpers now take no named parameters: `Invoke-Adb` passes everything to adb and `Invoke-AdbAllowFail` is a separate wrapper. Test helpers against a fake adb that echoes its arguments.
 
+## Delegating to Codex
+Substantial, well-scoped work can go to the Codex CLI to save tokens: `codex exec --sandbox workspace-write --cd <repo> --ephemeral --output-last-message <file> -` with the prompt on stdin. Claude plans, then reviews `git diff` and reruns the checks itself; Codex's summary is a claim, not proof. Every prompt names the files not to touch (the user's uncommitted work), the exact checks to run and that Codex must not commit, deploy or run remote commands. Codex's shell is PowerShell, so use `npm.cmd` (npm.ps1 is blocked).
